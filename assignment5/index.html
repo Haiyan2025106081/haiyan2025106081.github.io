@@ -441,11 +441,10 @@ const FLOWERS = [
 // 三个板块内容（PDF/图片全部相对路径，已入库）
 const SECTIONS = [
   { no:'No.01', title:'本课程作业', items:[
-    {n:'名著讲解短视频',s:'已归档'},
-    {n:'个人知识库博客',s:'已归档'},
-    {n:'历史人物讲解视频',s:'整理中'},
-    {n:'喜鹊谋杀风格 PPT',s:'整理中'},
-    {n:'传播学 Vibe Coding 页面',s:'整理中'} ]},
+    {n:'娱乐至死：名著讲解视频自动生成技能',s:'已归档',href:'https://haiyan2025106081.github.io/2025106081%E7%8E%8B%E6%AC%A3%E5%BD%A4/Assignment1/index.html'},
+    {n:'智能传播与交互实践',s:'已归档',href:'https://haiyan2025106081.github.io/personal-blog/'},
+    {n:'数字档案库：中国新闻传播史',s:'已归档',href:'https://haiyan2025106081.github.io/news-history-3d/'},
+    {n:'被算法篡改的经典',s:'已归档',href:'https://haiyan2025106081.github.io/ai-classic-deck/'} ]},
   { no:'No.02', title:'专业学习成果', groups:[
     {sub:'课程论文与专业作品', items:[
       {n:'《红星》报青年二创策划',s:'已归档',href:'docs/professional/《红星》报青年二创策划.pdf'},
@@ -502,10 +501,11 @@ const pbody = document.getElementById('pbody');
 const mchips= document.getElementById('mchips');
 let active = -1;
 
-// 条目渲染：带 href 的整条可点，新标签打开 PDF；无 href 的保持原样
+// 条目渲染：带 href 的整条可点，新标签打开（PDF 显示类型，外链显示打开作品）；无 href 的保持原样
 function itemHTML(it){
   const dot = `<i class="${it.s==='已归档'?'ok':'wip'}"></i>`;
-  const st  = `<span class="st">${(it.href?'PDF · ':'')}${it.s}${it.href?' ↗':''}</span>`;
+  const pre = it.href && /\.pdf$/i.test(it.href) ? 'PDF · ' : '打开作品 · ';
+  const st  = `<span class="st">${pre}${it.s}${it.href?' ↗':''}</span>`;
   if(it.href) return `<li>${dot}<a class="plink" href="${it.href}" target="_blank" rel="noopener">${it.n}${st}</a></li>`;
   return `<li>${dot}${it.n}${st}</li>`;
 }
