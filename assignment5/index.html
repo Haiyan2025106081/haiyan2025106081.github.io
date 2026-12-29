@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人生命树 · 风暴小鸟</title>
+<style>
+/* ============ 字体（本地，双击可跑） ============ */
+@font-face{
+  font-family:'Smiley Sans';
+  src:url('assets/fonts/SmileySans-Oblique.woff2') format('woff2');
+  font-display:swap;
+}
+:root{
+  --ice:#7FE3F2; --ice-soft:rgba(127,227,242,.75);
+  --blue:#3D7BFF; --lav:#9D8CFF;
+  --ink:#F4F7FC; --deep:#060B18;
+  --line:rgba(215,232,255,.55);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;overflow-x:hidden}
+body{
+  background:var(--deep);
+  color:var(--ink);
+  font-family:'Smiley Sans','LXGW WenKai','Noto Serif SC','Songti SC',serif;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block;user-select:none;-webkit-user-drag:none}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+
+/* ============ 舞台：桌面全屏，移动端文档流 ============ */
+#stage{position:fixed;inset:0;overflow:hidden}
+#hero{position:absolute;inset:0}
+
+/* ---- 图像盒：按底图 2688×1536 等比 cover，所有叠加层以它为坐标系 ---- */
+#imgbox{position:absolute;overflow:visible;will-change:transform}
+#imgbox .base{width:100%;height:100%;object-fit:fill;filter:none}
+
+/* ---- 1) 开场：整图柔和渐显（暗幕淡出，无硬切线） + 根→冠流光 ---- */
+.dim{position:absolute;inset:0;background:rgba(4,10,26,.9);opacity:1;transition:opacity 2.4s ease;z-index:3;pointer-events:none}
+body.grown .dim{opacity:0}
+
+/* ---- 生长结束后：树与河的缓慢呼吸光 ---- */
+.breathe{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background-image:url('images/hero-main.png');background-size:100% 100%;
+  filter:brightness(1.22) blur(5px);
+  -webkit-mask-image:radial-gradient(44% 54% at 33% 58%, #000 25%, transparent 78%),
+    linear-gradient(to top, #000 0 16%, transparent 38%);
+  mask-image:radial-gradient(44% 54% at 33% 58%, #000 25%, transparent 78%),
+    linear-gradient(to top, #000 0 16%, transparent 38%);
+  transition:opacity 1.6s ease}
+body.ready .breathe{opacity:.32;animation:breathe 7.5s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.24}to{opacity:.42}}
+
+/* ---- 2) 河流：缓慢横向流动光带 ---- */
+.riverflow{position:absolute;left:0;right:0;top:75%;height:25%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.62;filter:blur(4px);
+  background:repeating-linear-gradient(97deg,
+    transparent 0 140px, rgba(185,220,255,.15) 200px,
+    rgba(150,205,255,.19) 260px, rgba(185,220,255,.15) 320px, transparent 380px 480px);
+  background-size:480px 100%;
+  animation:river 26s linear infinite;
+  -webkit-mask-image:linear-gradient(to top, #000 55%, transparent 100%),
+    radial-gradient(90% 100% at 50% 100%, #000 55%, transparent 100%);
+  mask-image:linear-gradient(to top, #000 55%, transparent 100%),
+    radial-gradient(90% 100% at 50% 100%, #000 55%, transparent 100%)}
+@keyframes river{to{background-position-x:480px}}
+/* 河流第二层：反向缓行涟漪 + 明暗呼吸 */
+.riverflow::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(88deg,
+    transparent 0 90px, rgba(160,210,255,.12) 150px, transparent 210px 280px);
+  background-size:280px 100%;
+  animation:river2 17s linear infinite, riverPulse 6s ease-in-out infinite alternate;
+  -webkit-mask-image:radial-gradient(80% 120% at 55% 100%, #000 45%, transparent 100%);
+  mask-image:radial-gradient(80% 120% at 55% 100%, #000 45%, transparent 100%)}
+@keyframes river2{to{background-position-x:-280px}}
+@keyframes riverPulse{from{opacity:.5}to{opacity:1}}
+
+/* 主干上行流光：沿树干自下而上缓慢爬升 */
+.trunkglow{position:absolute;left:29%;top:30%;width:11%;height:54%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.35;filter:blur(7px);
+  background:repeating-linear-gradient(to top,
+    transparent 0 120px, rgba(200,235,255,.22) 170px, rgba(160,210,255,.26) 210px, rgba(200,235,255,.22) 250px, transparent 300px 380px);
+  background-size:100% 380px;
+  animation:treeflow 13s linear infinite;
+  -webkit-mask-image:radial-gradient(45% 50% at 50% 50%, #000 35%, transparent 80%);
+  mask-image:radial-gradient(45% 50% at 50% 50%, #000 35%, transparent 80%)}
+
+/* 发丝顺流向柔光：人物头发汇入树根/长河的走向上缓慢流动 */
+.hairflow{position:absolute;left:36%;top:62%;width:36%;height:26%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.3;filter:blur(5px);
+  transform:rotate(-12deg);
+  background:repeating-linear-gradient(100deg,
+    transparent 0 70px, rgba(190,225,255,.16) 110px, rgba(150,205,255,.2) 150px, rgba(190,225,255,.16) 190px, transparent 230px 300px);
+  background-size:300px 100%;
+  animation:hairflow 14s linear infinite;
+  -webkit-mask-image:radial-gradient(60% 55% at 50% 50%, #000 30%, transparent 78%);
+  mask-image:radial-gradient(60% 55% at 50% 50%, #000 30%, transparent 78%)}
+@keyframes hairflow{to{background-position-x:-300px}}
+
+/* 亮度遮罩生命流光：以底图自身亮度做 mask，只在树/枝/发/河高亮区呼吸增亮（脸区挖空） */
+.lifeflow{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background-image:url('images/hero-main.png');background-size:100% 100%;
+  filter:brightness(1.5) saturate(1.15) blur(2px)}
+@supports (mask-mode:luminance){
+  .lifeflow{opacity:.4;animation:lifeglow 9s ease-in-out infinite alternate;
+    -webkit-mask-image:url('images/hero-main.png'), radial-gradient(9% 7% at 59.5% 73.5%, rgba(255,255,255,0) 0 45%, #fff 85%);
+    -webkit-mask-composite:source-in;
+    mask-image:url('images/hero-main.png'), radial-gradient(9% 7% at 59.5% 73.5%, rgba(255,255,255,0) 0 45%, #fff 85%);
+    mask-composite:intersect;
+    mask-mode:luminance, alpha}
+}
+@keyframes lifeglow{from{opacity:.26}to{opacity:.48}}
+
+/* ---- 树体流动柔光带：缓慢向上流过树干/树冠区域，不跟随鼠标 ---- */
+.treeflow{position:absolute;left:8%;width:52%;top:6%;height:74%;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:.5;filter:blur(6px);
+  background:repeating-linear-gradient(to top,
+    transparent 0 90px, rgba(170,210,255,.14) 150px,
+    rgba(140,190,255,.18) 200px, rgba(170,210,255,.14) 250px, transparent 310px 420px);
+  background-size:100% 420px;
+  animation:treeflow 18s linear infinite;
+  -webkit-mask-image:radial-gradient(48% 52% at 42% 55%, #000 28%, transparent 82%);
+  mask-image:radial-gradient(48% 52% at 42% 55%, #000 28%, transparent 82%)}
+@keyframes treeflow{to{background-position-y:-420px}}
+
+/* ---- 生长流光：从根到树冠的蓝白光点（JS 驱动） ---- */
+.spark{position:absolute;z-index:5;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;
+  border-radius:50%;mix-blend-mode:screen;opacity:0;filter:blur(7px);
+  background:radial-gradient(closest-side, rgba(225,242,255,.95), rgba(150,195,255,.4) 45%, transparent 72%)}
+
+/* ---- 梦核质感：胶片颗粒 + 柔雾暗角（覆盖层，不动底图） ---- */
+.grain{position:fixed;inset:0;z-index:7;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>")}
+.mist{position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 42%, transparent 52%, rgba(5,11,26,.5) 100%),
+    radial-gradient(60% 45% at 24% 78%, rgba(120,170,255,.06), transparent 70%)}
+
+/* ---- 3) 三朵主花 = 三个板块入口：透明热区 + 标签 + 选中柔光呼吸（无 SVG 假花，底图花保留） ---- */
+.flower{position:absolute;z-index:8;width:13%;aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  left:var(--cx);top:var(--cy);
+  border-radius:50%;
+  -webkit-tap-highlight-color:transparent;
+  transition:filter .6s ease}
+.flower::before{content:'';position:absolute;inset:4%;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(195,228,255,.5), rgba(140,190,255,.18) 55%, transparent 78%);
+  filter:blur(7px);mix-blend-mode:screen;opacity:0;transition:opacity .9s ease}
+.flower.open::before{opacity:.95;animation:flowerPulse 3.6s ease-in-out infinite alternate}
+@keyframes flowerPulse{from{transform:scale(.93);opacity:.7}to{transform:scale(1.07);opacity:1}}
+.flower:hover{filter:brightness(1.12)}
+.flower:focus-visible{outline:1px solid rgba(180,215,255,.6);outline-offset:6px;border-radius:50%}
+/* 标注：细引线 + 编号 + 名称，柔光白线 */
+.flabel{position:absolute;display:flex;align-items:center;gap:10px;pointer-events:none;white-space:nowrap;
+  font-size:clamp(14px,1.3vw,19px);letter-spacing:.16em;color:rgba(240,247,255,.95);
+  text-shadow:0 0 12px rgba(180,215,255,.85), 0 0 26px rgba(140,185,255,.4), 0 1px 8px rgba(10,20,50,.85);
+  opacity:0;transition:opacity .9s ease .15s}
+.flabel .no{font-size:.72em;letter-spacing:.22em;color:var(--ice-soft);text-shadow:0 0 10px rgba(127,227,242,.8)}
+.flabel .ln{width:64px;height:1px;background:linear-gradient(90deg,var(--line),transparent);
+  box-shadow:0 0 6px rgba(190,220,255,.5);position:relative}
+.flabel .ln::before{content:'';position:absolute;left:-2px;top:-2px;width:5px;height:5px;border-radius:50%;
+  background:rgba(240,250,255,.9);box-shadow:0 0 8px rgba(190,225,255,.9)}
+.flower.open .flabel{opacity:1}
+/* 标注方位：位置用 --lx/--ly 变量（写在各 button 的 style 里，方便微调）
+   A 左引避开花与标题，B 右引避开花与顶部导航，C 更靠右避开花与内容区 */
+.fA .flabel{right:var(--lx,88%);top:var(--ly,50%);flex-direction:row-reverse}
+.fA .flabel .ln::before{left:auto;right:-2px}
+.fB .flabel{left:var(--lx,80%);top:var(--ly,50%)}
+.fC .flabel{left:var(--lx,90%);top:var(--ly,56%)}
+
+/* ============ 标题：个人生命树（左下，雾中浮现 + 字距收拢 + 柔光扫过 + 倒影缓现） ============ */
+.titleblock{position:absolute;z-index:9;left:clamp(16px,3vw,44px);bottom:clamp(56px,11.5vh,112px);pointer-events:none}
+/* 标题背后柔光晕，整体发光不硬 */
+.titleblock::before{content:'';position:absolute;inset:-22% -12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(58% 55% at 42% 56%, rgba(90,140,230,.2), rgba(127,227,242,.06) 55%, transparent 76%);filter:blur(14px)}
+.titleblock .kick{font-size:clamp(11px,1.05vw,14.5px);letter-spacing:.24em;line-height:1.9;
+  color:rgba(206,226,255,.9);
+  text-shadow:0 0 14px rgba(130,180,255,.6), 0 0 34px rgba(110,160,255,.28), 0 1px 8px rgba(8,18,44,.9);margin-bottom:8px;
+  animation:kfade 1.3s ease .9s both}
+.titleblock .kick2{font-size:clamp(10px,.9vw,12.5px);letter-spacing:.18em;line-height:1.9;
+  color:rgba(180,204,246,.7);
+  text-shadow:0 0 12px rgba(120,165,245,.42), 0 1px 8px rgba(8,18,44,.9);margin-bottom:14px;max-width:36em;
+  animation:kfade 1.3s ease 1.2s both}
+@keyframes kfade{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+.titleblock h1{
+  font-size:clamp(34px,4.4vw,64px);font-weight:400;letter-spacing:.08em;line-height:1.04;
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%) no-repeat,
+    linear-gradient(180deg,#FBFDFF 6%,#CFDFFF 50%,#8FB0F2 96%);
+  background-size:260% 100%, 100% 100%;
+  background-position:-120% 0, 0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:blur(.5px)
+    drop-shadow(0 0 18px rgba(165,205,255,.5))
+    drop-shadow(0 0 52px rgba(110,160,255,.3))
+    drop-shadow(0 12px 30px rgba(10,24,60,.85));
+  animation:titleIn 2.6s cubic-bezier(.25,.6,.3,1) .35s both,
+            titleSweep 2.4s ease-out 1.1s both}
+/* 雾中浮现：模糊+宽字距 → 清晰+收拢，外发光渐强 */
+@keyframes titleIn{
+  0%  {opacity:0;letter-spacing:.36em;filter:blur(12px) drop-shadow(0 0 6px rgba(150,195,255,0)) drop-shadow(0 0 0 rgba(110,160,255,0)) drop-shadow(0 12px 30px rgba(10,24,60,0))}
+  55% {opacity:1;letter-spacing:.11em;filter:blur(2px) drop-shadow(0 0 12px rgba(150,195,255,.3)) drop-shadow(0 0 24px rgba(110,160,255,.14)) drop-shadow(0 12px 30px rgba(10,24,60,.6))}
+  100%{opacity:1;letter-spacing:.08em;filter:blur(.5px) drop-shadow(0 0 18px rgba(165,205,255,.5)) drop-shadow(0 0 52px rgba(110,160,255,.3)) drop-shadow(0 12px 30px rgba(10,24,60,.85))}
+}
+/* 柔光扫过一次后停在画外，静止状态干净 */
+@keyframes titleSweep{from{background-position:-120% 0, 0 0}to{background-position:0% 0, 0 0}}
+.titleblock .mirror{transform:scaleY(-1);margin-top:-.24em;opacity:.18;
+  -webkit-mask-image:linear-gradient(to top, rgba(0,0,0,.7), transparent 62%);
+  mask-image:linear-gradient(to top, rgba(0,0,0,.7), transparent 62%);
+  animation:mirrorIn 2s ease 2s both}
+@keyframes mirrorIn{from{opacity:0}to{opacity:.18}}
+.titleblock .mirror span{display:block;
+  font-size:clamp(34px,4.4vw,64px);letter-spacing:.08em;line-height:1.04;
+  background:linear-gradient(180deg,#9FC2F5,#5F86C8);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ============ GitHub 仓库入口 ============ */
+.gh{position:fixed;z-index:12;right:clamp(14px,2.4vw,36px);top:clamp(14px,3vh,30px);
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none;
+  padding:10px 20px;border-radius:999px;font-size:15px;letter-spacing:.14em;
+  color:#EAF2FF;background:rgba(9,20,42,.55);border:1px solid rgba(170,200,250,.35);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 4px 24px rgba(5,12,30,.55);
+  transition:box-shadow .4s ease, border-color .4s ease, opacity .6s ease .2s;opacity:0}
+body.ready .gh{opacity:1}
+.gh:hover{border-color:rgba(190,225,255,.75);box-shadow:0 4px 30px rgba(90,150,255,.35)}
+.gh svg{width:17px;height:17px;fill:#DCE8FF}
+
+/* ============ 档案区：无轮廓漂浮柔光文本（大范围径向渐变 + 边缘全羽化） ============ */
+.panel{position:absolute;z-index:11;right:clamp(16px,2.6vw,44px);top:50%;transform:translateY(-50%) translateX(26px);
+  width:min(348px,29vw);padding:24px 30px;
+  background:
+    radial-gradient(120% 110% at 28% 18%, rgba(127,227,242,.12), transparent 58%),
+    radial-gradient(130% 120% at 72% 58%, rgba(61,123,255,.13), transparent 62%),
+    radial-gradient(120% 115% at 50% 88%, rgba(157,140,255,.12), transparent 64%);
+  box-shadow:0 0 90px rgba(110,160,255,.05);
+  -webkit-mask-image:radial-gradient(120% 115% at 50% 45%, #000 42%, rgba(0,0,0,.45) 68%, transparent 92%);
+  mask-image:radial-gradient(120% 115% at 50% 45%, #000 42%, rgba(0,0,0,.45) 68%, transparent 92%);
+  opacity:0;pointer-events:none;transition:opacity .8s ease, transform .8s ease}
+body.ready .panel{opacity:1;transform:translateY(-50%)}
+.panel.open{pointer-events:auto}
+/* 选中板块：内容区雾光慢慢亮起（冰青 + 淡紫双层，柔焦） */
+.panel::before{content:'';position:absolute;inset:-12%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s ease;
+  background:radial-gradient(85% 75% at 38% 32%, rgba(127,227,242,.10), transparent 60%),
+    radial-gradient(80% 80% at 74% 68%, rgba(157,140,255,.11), transparent 62%);
+  filter:blur(12px)}
+.panel.open::before{opacity:1}
+/* 内容区周围极轻星尘（4 粒，大间距、柔焦、缓慢漂移，不成密集点） */
+.panel::after{content:'';position:absolute;inset:-6%;z-index:-1;pointer-events:none;opacity:.45;filter:blur(.5px);
+  background:
+    radial-gradient(2.5px 2.5px at 14% 16%, rgba(225,242,255,.9), transparent 65%),
+    radial-gradient(2px 2px at 84% 28%, rgba(205,230,255,.75), transparent 65%),
+    radial-gradient(2px 2px at 70% 80%, rgba(190,215,255,.6), transparent 65%),
+    radial-gradient(1.8px 1.8px at 26% 84%, rgba(215,238,255,.65), transparent 65%);
+  animation:stardrift 12s ease-in-out infinite alternate}
+@keyframes stardrift{from{transform:translateY(0);opacity:.3}to{transform:translateY(-7px);opacity:.55}}
+.panel .ptabs{display:flex;gap:8px;padding:0 0 4px}
+.panel .ptabs button{flex:1;padding:9px 4px;font-size:14px;letter-spacing:.12em;border-radius:999px;
+  color:rgba(205,222,255,.6);border:none;transition:all .4s ease}
+.panel .ptabs button:hover{color:#E8F0FF;text-shadow:0 0 10px rgba(160,200,255,.6)}
+.panel .ptabs button.on{color:#F4F8FF;background:radial-gradient(120% 140% at 50% 40%, rgba(120,170,255,.16), rgba(120,170,255,.05) 90%);
+  box-shadow:0 0 20px rgba(130,180,255,.2), inset 0 0 14px rgba(150,200,255,.08)}
+.panel .pbody{padding:10px 4px 4px;min-height:120px}
+.panel .psec{display:none}
+.panel .psec.on{display:block;animation:fadeup .7s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px);filter:blur(3px)}to{opacity:1;transform:none;filter:blur(0)}}
+.panel .psec h3{font-size:17px;font-weight:400;letter-spacing:.2em;color:#EAF2FF;margin-bottom:4px;
+  text-shadow:0 0 14px rgba(150,195,255,.5), 0 2px 10px rgba(8,18,44,.8)}
+.panel .psec .pno{font-size:11px;letter-spacing:.3em;color:var(--ice-soft);margin-bottom:12px;
+  text-shadow:0 0 10px rgba(127,227,242,.45)}
+.panel ul{list-style:none}
+.panel li{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:14.5px;letter-spacing:.06em;
+  color:rgba(224,236,255,.9);transition:text-shadow .3s ease;position:relative}
+/* 条目间：细光丝轻羽化分隔（渐变淡入淡出，无硬线） */
+.panel li + li::after{content:'';position:absolute;left:6%;right:16%;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(170,205,255,.3) 32%,rgba(170,205,255,.3) 68%,transparent);
+  filter:blur(.4px);opacity:.8}
+.panel li:hover{text-shadow:0 0 10px rgba(160,200,255,.45)}
+.panel li .st{flex:1;text-align:right;font-size:11px;letter-spacing:.18em;color:rgba(160,185,230,.5)}
+.panel li i{width:7px;height:7px;border-radius:50%;flex:none;font-style:normal}
+.panel li i.ok{background:var(--ice);box-shadow:0 0 10px rgba(127,227,242,.85)}
+.panel li i.wip{border:1px solid rgba(160,185,230,.5);box-shadow:0 0 6px rgba(160,185,230,.2)}
+.panel .pfoot{padding:10px 4px 0;display:flex;justify-content:space-between;align-items:center}
+.panel .pfoot a{font-size:12.5px;letter-spacing:.16em;color:rgba(190,212,255,.82);text-decoration:none;
+  text-shadow:0 0 8px rgba(160,200,255,.3);transition:color .3s, text-shadow .3s}
+.panel .pfoot a:hover{color:#fff;text-shadow:0 0 12px rgba(190,220,255,.6)}
+.panel .pfoot .hint{font-size:11px;letter-spacing:.14em;color:rgba(150,175,220,.42)}
+/* 可点条目（PDF）：整条柔光可点，新标签打开 */
+.panel li a.plink{display:flex;flex:1;align-items:center;gap:10px;color:inherit;text-decoration:none;transition:text-shadow .3s ease}
+.panel li a.plink:hover{text-shadow:0 0 12px rgba(170,210,255,.6)}
+.panel li a.plink .st{transition:color .3s ease}
+.panel li a.plink:hover .st{color:var(--ice-soft);text-shadow:0 0 10px rgba(127,227,242,.5)}
+/* 分组小标 */
+.panel .psub{margin:14px 0 2px;font-size:11px;letter-spacing:.26em;color:rgba(190,215,255,.6);
+  text-shadow:0 0 10px rgba(130,180,255,.4)}
+/* 视觉创作：画廊缩略图（柔光雾感，无硬框） */
+.gal .psub{margin-top:12px}
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.gthumb{padding:0;border:none;background:none;cursor:pointer;border-radius:10px;overflow:hidden;
+  box-shadow:0 0 14px rgba(110,160,255,.14);transition:box-shadow .35s ease, transform .35s ease}
+.gthumb img{display:block;width:100%;aspect-ratio:1;object-fit:cover;opacity:.88;filter:saturate(.92) brightness(1.02)}
+.gthumb:hover{transform:translateY(-2px);box-shadow:0 0 22px rgba(150,200,255,.4)}
+.gthumb:hover img{opacity:1;filter:saturate(1) brightness(1.06)}
+/* 灯箱：全屏柔焦放大查看 */
+.lightbox{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+  background:rgba(4,10,26,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;transition:opacity .35s ease;cursor:zoom-out}
+.lightbox.show{opacity:1}
+.lightbox img{max-width:86vw;max-height:84vh;border-radius:14px;
+  box-shadow:0 0 60px rgba(130,180,255,.35), 0 30px 80px rgba(2,6,18,.7)}
+.lightbox .lbclose{position:absolute;top:18px;right:26px;width:44px;height:44px;border-radius:50%;
+  border:none;background:rgba(20,40,80,.55);color:#DFEAFF;font-size:24px;line-height:1;cursor:pointer;
+  transition:box-shadow .3s ease}
+.lightbox .lbclose:hover{box-shadow:0 0 18px rgba(150,200,255,.5)}
+
+/* ============ 移动端（≤768px）：单列文档流 ============ */
+.mchips{display:none}
+@media (max-width:768px){
+  #stage{position:relative;inset:auto;overflow:visible}
+  #hero{position:relative;height:58vh;overflow:hidden}
+  .titleblock{left:20px;right:20px;top:auto;bottom:88px}
+  .titleblock h1{font-size:36px}
+  .titleblock .mirror span{font-size:36px}
+  .titleblock .kick{font-size:10.5px;letter-spacing:.16em;margin-bottom:4px}
+  .titleblock .kick2{font-size:9.5px;letter-spacing:.12em;margin-bottom:8px}
+  .gh{top:auto;bottom:14px;right:14px}
+  .riverflow{opacity:.45}
+  .treeflow{opacity:.35}
+  .trunkglow{opacity:.2}
+  .hairflow{opacity:.2}
+  .grain{opacity:.05}
+  .spark{display:none}
+  /* 板块入口 chips：首屏可见 */
+  .mchips{display:flex;gap:10px;padding:14px 16px 2px;flex-wrap:wrap}
+  .mchips button{flex:0 0 auto;white-space:nowrap;padding:10px 18px;font-size:14px;letter-spacing:.14em;border-radius:999px;
+    color:rgba(210,226,255,.85);background:rgba(10,22,44,.6);border:1px solid rgba(160,190,250,.3);
+    transition:all .3s ease}
+  .mchips button.on{color:#F2F7FF;border-color:rgba(180,215,255,.7);background:rgba(60,110,210,.28);
+    box-shadow:0 0 16px rgba(90,150,255,.25)}
+  /* 面板变文档流卡片 */
+  .panel{position:relative;right:auto;top:auto;transform:none;width:auto;margin:12px 16px 28px;
+    opacity:1;display:none}
+  .panel.open{display:block;animation:fadeup .5s ease}
+  .panel .pbody{min-height:0}
+  .ggrid{grid-template-columns:repeat(4,1fr);gap:6px}
+}
+/* 静态模式（?static）：跳过过渡直显 */
+html.static .titleblock,html.static .gh,html.static .panel{transition:none!important;opacity:1!important;transform:none!important}
+html.static .titleblock h1,html.static .titleblock .kick,html.static .titleblock .kick2,html.static .titleblock .mirror{animation:none!important}
+html.static .dim{transition:none!important;opacity:0!important}
+/* 弱动效 / 静态模式 */
+@media (prefers-reduced-motion:reduce){
+  .riverflow,.riverflow::after,.treeflow,.trunkglow,.hairflow,.breathe,.lifeflow,.panel::after,.flower.open::before,
+  .titleblock h1,.titleblock .kick,.titleblock .kick2,.titleblock .mirror{animation:none!important}
+  .dim,.panel::before{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hero">
+    <div id="imgbox">
+      <!-- 底图只读。眨眼预留视频方案：若后续用 AI 图生视频生成 4–6s 轻微眨眼循环
+           images/hero-loop.mp4，把下方 <img class="base"> 替换为
+           <video class="base" src="images/hero-loop.mp4" autoplay loop muted playsinline></video> -->
+      <img class="base" src="images/hero-main.png" alt="蓝白色发光生命树与趴卧的长发少女">
+      <div class="breathe"></div>
+      <div class="lifeflow"></div>
+      <div class="trunkglow"></div>
+      <div class="hairflow"></div>
+      <div class="treeflow"></div>
+      <div class="riverflow"></div>
+      <div class="dim"></div>
+
+      <!-- 生长流光 ×3 + 选中枝条流光（fdot） -->
+      <div class="spark" id="sp0"></div>
+      <div class="spark" id="sp1"></div>
+      <div class="spark" id="sp2"></div>
+      <div class="spark" id="fdot" style="opacity:0"></div>
+
+      <!-- 三朵主花 = 三个板块入口（--cx/--cy 对应底图三朵花；--lx/--ly 为标签位置，可微调） -->
+      <button class="flower fA" data-sec="0" style="--cx:26%;--cy:24%;--lx:88%;--ly:50%" aria-label="本课程作业">
+        <span class="flabel"><span class="no">No.01</span><span>本课程作业</span><span class="ln"></span></span>
+      </button>
+
+      <button class="flower fB" data-sec="1" style="--cx:41.3%;--cy:18.2%;--lx:102%;--ly:54%" aria-label="专业学习成果">
+        <span class="flabel"><span class="no">No.02</span><span>专业学习成果</span><span class="ln"></span></span>
+      </button>
+
+      <button class="flower fC" data-sec="2" style="--cx:43.2%;--cy:42.3%;--lx:90%;--ly:56%" aria-label="视觉创作">
+        <span class="flabel"><span class="no">No.03</span><span>视觉创作</span><span class="ln"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 标题：副标在上、主标题居下、倒影入河 -->
+  <header class="titleblock">
+    <p class="kick">风暴小鸟 / 网络与新媒体 · 智能传播方向</p>
+    <p class="kick2">用 AI 工作流、交互页面与视觉实验整理个人学习档案</p>
+    <h1>个人生命树</h1>
+    <div class="mirror" aria-hidden="true"><span>个人生命树</span></div>
+  </header>
+
+  <!-- GitHub 固定入口 -->
+  <a class="gh" href="https://github.com/Haiyan2025106081" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    GitHub 仓库
+  </a>
+
+  <!-- 右侧档案面板 -->
+  <aside class="panel" id="panel">
+    <div class="ptabs" id="ptabs"></div>
+    <div class="pbody" id="pbody"></div>
+    <div class="pfoot">
+      <a href="https://github.com/Haiyan2025106081" target="_blank" rel="noopener">GitHub 仓库</a>
+      <span class="hint">点击花或入口切换</span>
+    </div>
+  </aside>
+
+  <!-- 移动端板块入口 -->
+  <div class="mchips" id="mchips"></div>
+</div>
+
+<!-- 粒子 / 光斑 Canvas（pointer-events:none，不挡交互）+ 颗粒 / 柔雾层 -->
+<canvas id="fx" style="position:fixed;inset:0;z-index:7;pointer-events:none"></canvas>
+<div class="mist"></div>
+<div class="grain"></div>
+
+<script>
+'use strict';
+/* ================== 配置区 ================== */
+// 底图原始尺寸（所有 % 坐标基于此图）
+const IMG_W = 2688, IMG_H = 1536;
+
+// 眨眼已移除（叠加层效果生硬）。预留视频方案：AI 图生视频产出 images/hero-loop.mp4
+// 后，将 <img class="base"> 替换为 <video class="base" autoplay loop muted playsinline>。
+
+// 三朵主花中心（底图 % 坐标）：Flower A/B/C
+const FLOWERS = [
+  {cx:26.0, cy:24.1, label:'本课程作业'},
+  {cx:41.3, cy:18.2, label:'专业学习成果'},
+  {cx:43.2, cy:42.3, label:'视觉创作'}
+];
+
+// 三个板块内容（PDF/图片全部相对路径，已入库）
+const SECTIONS = [
+  { no:'No.01', title:'本课程作业', items:[
+    {n:'名著讲解短视频',s:'已归档'},
+    {n:'个人知识库博客',s:'已归档'},
+    {n:'历史人物讲解视频',s:'整理中'},
+    {n:'喜鹊谋杀风格 PPT',s:'整理中'},
+    {n:'传播学 Vibe Coding 页面',s:'整理中'} ]},
+  { no:'No.02', title:'专业学习成果', groups:[
+    {sub:'课程论文与专业作品', items:[
+      {n:'《红星》报青年二创策划',s:'已归档',href:'docs/professional/《红星》报青年二创策划.pdf'},
+      {n:'AI 漫剧伦理与治理',s:'已归档',href:'docs/professional/AI漫剧伦理与治理.pdf'},
+      {n:'H5 融合新闻作品集',s:'已归档',href:'docs/professional/H5融合新闻作品集.pdf'},
+      {n:'比较心理与幸福观',s:'已归档',href:'docs/professional/比较心理与幸福观.pdf'},
+      {n:'数字时代的物理遗物',s:'已归档',href:'docs/professional/数字时代的物理遗物.pdf'},
+      {n:'新闻采访与写作实践作品',s:'已归档',href:'docs/professional/新闻采访与写作实践作品.pdf'} ]},
+    {sub:'课程 PPT 设计', items:[
+      {n:'奥林匹克视角速度',s:'已归档',href:'docs/ppt/奥林匹克视角速度.pdf'},
+      {n:'德意志意识形态',s:'已归档',href:'docs/ppt/德意志意识形态.pdf'},
+      {n:'公共关系案例分析',s:'已归档',href:'docs/ppt/公共关系案例分析.pdf'},
+      {n:'计算机设计嵌瓷醉月',s:'已归档',href:'docs/ppt/计算机设计嵌瓷醉月.pdf'},
+      {n:'马克思主义新闻观',s:'已归档',href:'docs/ppt/马克思主义新闻观.pdf'},
+      {n:'数字时代附近的消失',s:'已归档',href:'docs/ppt/数字时代附近的消失.pdf'} ]} ]},
+  { no:'No.03', title:'视觉创作', gallery:true, items:[ {n:'自制 PPT 设计',s:'整理中'} ] }
+];
+
+// 视觉创作画廊（images/gallery/，已入库的短英文文件名）
+const GALLERY = [
+  {group:'绘画作品', files:['paint-01.jpg','paint-02.jpg','paint-03.jpg','paint-04.jpg']},
+  {group:'摄影作品', files:['photo-01.jpg','photo-02.jpg','photo-03.jpg','photo-04.jpg','photo-05.jpg','photo-06.jpg']}
+];
+
+// 生长流光路径（底图 % 坐标）：主干 → 分叉 → 三枝
+const SPARK_MAIN = [[33,99],[33,82],[33.6,64],[34,47],[34,36],[31.5,29],[26,24.5]];
+const SPARK_B    = [[34,36],[37.5,28],[41.3,18.5]];
+const SPARK_C    = [[34,36],[39,46],[43.2,42.6]];
+
+// 静态模式：?static 或 prefers-reduced-motion → 跳过开场动画
+const STATIC = /[?&]static/.test(location.search) ||
+               matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================== 图像盒布局：跟随底图 cover ================== */
+const imgbox = document.getElementById('imgbox');
+const hero   = document.getElementById('hero');
+function layout(){
+  const mob = matchMedia('(max-width:768px)').matches;
+  const vw = innerWidth;
+  const vh = mob ? hero.clientHeight : innerHeight;
+  const s  = Math.max(vw / IMG_W, vh / IMG_H);
+  const w = IMG_W * s, h = IMG_H * s;
+  imgbox.style.width  = w + 'px';
+  imgbox.style.height = h + 'px';
+  imgbox.style.left   = (vw - w) * (mob ? .32 : .5) + 'px';   // 移动端偏左展示树与三花
+  imgbox.style.top    = (vh - h) * (mob ? 0 : .5) + 'px';
+}
+layout(); addEventListener('resize', layout);
+
+/* ================== 面板数据渲染 ================== */
+const panel = document.getElementById('panel');
+const ptabs = document.getElementById('ptabs');
+const pbody = document.getElementById('pbody');
+const mchips= document.getElementById('mchips');
+let active = -1;
+
+// 条目渲染：带 href 的整条可点，新标签打开 PDF；无 href 的保持原样
+function itemHTML(it){
+  const dot = `<i class="${it.s==='已归档'?'ok':'wip'}"></i>`;
+  const st  = `<span class="st">${(it.href?'PDF · ':'')}${it.s}${it.href?' ↗':''}</span>`;
+  if(it.href) return `<li>${dot}<a class="plink" href="${it.href}" target="_blank" rel="noopener">${it.n}${st}</a></li>`;
+  return `<li>${dot}${it.n}${st}</li>`;
+}
+
+SECTIONS.forEach((sec,i)=>{
+  const t = document.createElement('button');
+  t.textContent = sec.title; t.dataset.sec = i;
+  ptabs.appendChild(t);
+  const c = document.createElement('button');
+  c.textContent = sec.no + ' · ' + sec.title; c.dataset.sec = i;
+  mchips.appendChild(c);
+  const d = document.createElement('section');
+  d.className = 'psec'; d.dataset.sec = i;
+  let inner = `<h3>${sec.title}</h3><div class="pno">${sec.no} · DIGITAL ARCHIVE</div>`;
+  if(sec.groups){
+    for(const g of sec.groups)
+      inner += `<div class="psub">${g.sub}</div><ul>${g.items.map(itemHTML).join('')}</ul>`;
+  }
+  if(sec.gallery){
+    inner += `<div class="gal">` + GALLERY.map(g =>
+      `<div class="psub">${g.group}</div><div class="ggrid">` +
+      g.files.map(f=>`<button class="gthumb" data-src="images/gallery/${g.group==='绘画作品'?'paint':'photo'}/${f}">
+        <img src="images/gallery/${g.group==='绘画作品'?'paint':'photo'}/${f}" alt="${g.group}" loading="lazy"></button>`).join('') +
+      `</div>`).join('') + `</div>`;
+  }
+  if(sec.items && sec.items.length)
+    inner += `<ul>${sec.items.map(itemHTML).join('')}</ul>`;
+  d.innerHTML = inner;
+  pbody.appendChild(d);
+});
+
+/* ================== 灯箱：缩略图点击放大 ================== */
+const lightbox = document.createElement('div');
+lightbox.className = 'lightbox'; lightbox.hidden = true;
+lightbox.innerHTML = `<img id="lbimg" alt="预览"><button class="lbclose" aria-label="关闭">×</button>`;
+document.body.appendChild(lightbox);
+const lbimg = lightbox.querySelector('#lbimg');
+pbody.addEventListener('click', e=>{
+  const th = e.target.closest('.gthumb');
+  if(!th) return;
+  lbimg.src = th.dataset.src;
+  lightbox.hidden = false;
+  requestAnimationFrame(()=>lightbox.classList.add('show'));
+});
+function closeLB(){
+  lightbox.classList.remove('show');
+  setTimeout(()=>{ lightbox.hidden = true; lbimg.src = ''; }, 350);
+}
+lightbox.addEventListener('click', e=>{ if(e.target === lightbox || e.target.closest('.lbclose')) closeLB(); });
+addEventListener('keydown', e=>{ if(e.key === 'Escape' && !lightbox.hidden) closeLB(); });
+
+const flowerBtns = [...document.querySelectorAll('.flower')];
+function setSection(i){
+  if(i === active) i = -1;                       // 再点一次 = 收起
+  active = i;
+  flowerBtns.forEach((b,k)=>b.classList.toggle('open', k===i));
+  [...ptabs.children].forEach((b,k)=>b.classList.toggle('on', k===i));
+  [...mchips.children].forEach((b,k)=>b.classList.toggle('on', k===i));
+  [...pbody.children].forEach((s,k)=>s.classList.toggle('on', k===i));
+  panel.classList.toggle('open', i>-1);
+}
+flowerBtns.forEach(b=>b.addEventListener('click', ()=>setSection(+b.dataset.sec)));
+[...ptabs.children].forEach(b=>b.addEventListener('click', ()=>setSection(+b.dataset.sec)));
+[...mchips.children].forEach(b=>b.addEventListener('click', ()=>setSection(+b.dataset.sec)));
+// ?sec=N 直接打开对应板块（调试/分享用）
+const mSec = location.search.match(/[?&]sec=(\d)/);
+if(mSec) setSection(+mSec[1]);
+
+/* ================== 开场：暗幕柔和渐显 + 根→冠流光 → 呼吸 ================== */
+const root = document.documentElement;
+function finishIntro(){ document.body.classList.add('grown'); requestAnimationFrame(()=>document.body.classList.add('ready')); }
+if(STATIC){
+  root.classList.add('static');
+  finishIntro();
+}else{
+  setTimeout(finishIntro, 900);   // 暗幕 2.4s 柔和淡出（无硬切线），流光同期从根游走到树冠
+}
+// 流光（配合生长时序）
+const sparks = [
+  {el:document.getElementById('sp0'), path:SPARK_MAIN, t0:400,  dur:3900},
+  {el:document.getElementById('sp1'), path:SPARK_B,    t0:2350, dur:1500},
+  {el:document.getElementById('sp2'), path:SPARK_C,    t0:2550, dur:1500}
+];
+// 折线 + 余弦缓动（开场流光与选中枝条流光共用）
+const segLerp = (path, t) => {
+  const n = path.length - 1, x = Math.min(.9999, t) * n;
+  const i = Math.floor(x), f = .5 - .5*Math.cos(Math.PI * (x - i));
+  return [ path[i][0] + (path[i+1][0]-path[i][0])*f,
+           path[i][1] + (path[i+1][1]-path[i][1])*f ];
+};
+if(!STATIC){
+  const it0 = performance.now();
+  (function step(now){
+    const el = now - it0;
+    let any = false;
+    for(const s of sparks){
+      let t = (el - s.t0) / s.dur;
+      if(t <= 0 || t > 1.15) { s.el.style.opacity = 0; continue; }
+      any = true;
+      const [x,y] = segLerp(s.path, Math.min(1,t));
+      const box = imgbox.getBoundingClientRect();
+      s.el.style.left = (box.left + box.width  * x / 100) + 'px';
+      s.el.style.top  = (box.top  + box.height * y / 100) + 'px';
+      const env = t < 1 ? Math.sin(Math.PI * Math.min(1,t)) : Math.max(0, 1 - (t-1)/.15);
+      s.el.style.opacity = (0.85 * env).toFixed(3);
+    }
+    if(any || el < 4600) requestAnimationFrame(step);
+    else sparks.forEach(s=>s.el.style.opacity=0);
+  })(it0);
+}else{
+  sparks.forEach(s=>s.el.style.opacity=0);
+}
+
+/* ================== 选中板块：对应枝条一段流光向上流动（循环，仅当前一朵，不互相影响） ================== */
+const fdot = document.getElementById('fdot');
+const BRANCH_PATHS = [SPARK_MAIN.slice(4), SPARK_B, SPARK_C];   // 分叉点 → 各花
+if(!STATIC){
+  (function flowLoop(now){
+    if(active >= 0){
+      const t = (now / 2600) % 1;                 // 2.6s 走完一段，柔和循环
+      const [x,y] = segLerp(BRANCH_PATHS[active], t);
+      const box = imgbox.getBoundingClientRect();
+      fdot.style.left = (box.left + box.width  * x / 100) + 'px';
+      fdot.style.top  = (box.top  + box.height * y / 100) + 'px';
+      fdot.style.opacity = (0.5 * Math.sin(Math.PI * t) + .1).toFixed(3);
+    }else{
+      fdot.style.opacity = 0;
+    }
+    requestAnimationFrame(flowLoop);
+  })(performance.now());
+}
+
+/* ================== Canvas：柔焦光斑 / 点击晕染（无粒子、无蝴蝶、无鼠标跟随） ================== */
+const cvs = document.getElementById('fx'), ctx = cvs.getContext('2d');
+const MOBILE = matchMedia('(max-width:768px)').matches;
+let CW, CH, DPR = Math.min(2, devicePixelRatio || 1);
+function sizeCvs(){ CW = innerWidth; CH = innerHeight;
+  cvs.width = CW * DPR; cvs.height = CH * DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+sizeCvs(); addEventListener('resize', sizeCvs);
+
+const rnd = (a,b) => a + Math.random()*(b-a);
+const feathers = [], flies = [], stars = [], blobs = [], bursts = [];
+const N_F = MOBILE ? 2 : 3, N_BF = MOBILE ? 2 : 4, N_S = MOBILE ? 5 : 9, N_B = MOBILE ? 2 : 4;
+// 羽毛：2-4 片半透明蓝白/淡紫，缓慢飘落、轻摆
+for(let i=0;i<N_F;i++) feathers.push({x:rnd(.1,.9),y:rnd(-.3,.9),vy:rnd(9,18),ph:rnd(0,6.28),
+  sw:rnd(14,26),rot:rnd(-.7,.7),vr:rnd(-.1,.1),s:rnd(.8,1.3),hue:rnd(0,1)});
+// 光蝶：3-5 只极柔焦半透明光团翅膀，无触角无身体，像梦里影子
+for(let i=0;i<N_BF;i++) flies.push({x:rnd(.15,.85),y:rnd(.25,.75),a:rnd(0,6.28),
+  sp:rnd(10,18),turn:rnd(-.25,.25),fl:rnd(0,6.28),hue:rnd(0,1),s:rnd(.8,1.25)});
+// 星尘：少量大而虚柔光点，缓慢闪烁
+for(let i=0;i<N_S;i++) stars.push({x:rnd(0,1),y:rnd(0,1),r:rnd(1.6,3.2),ph:rnd(0,6.28),tw:rnd(.5,1.2),hue:rnd(0,1)});
+// 大范围雾光斑：大而虚、低透明、缓慢漂移
+for(let i=0;i<N_B;i++) blobs.push({x:rnd(.1,.9),y:rnd(.15,.85),r:rnd(130,240),
+  dx:rnd(-3,3),dy:rnd(-2,2),ph:rnd(0,6.28),hue:rnd(0,1)});
+// 点击：柔和晕染扩散
+addEventListener('pointerdown', e=>{
+  if(e.target.closest('button,a,.panel')) return;
+  for(let i=0;i<7;i++){ const a=rnd(0,6.28), v=rnd(12,42);
+    bursts.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v,
+      r:rnd(2,4.5),life:0,max:rnd(1.4,2),c:rnd(0,1)}); }
+});
+
+/* 鼠标区域柔光：仅树/枝/发/河，90px 小范围、边缘柔化，背景不亮（移动端无） */
+let mx = innerWidth/2, my = innerHeight/2, gx = mx, gy = my;
+addEventListener('pointermove', e=>{ mx = e.clientX; my = e.clientY; });
+const sstep = (a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+function segF(px,py,x1,y1,x2,y2,r){
+  const dx=x2-x1, dy=y2-y1, L2=dx*dx+dy*dy || 1e-6;
+  let t=((px-x1)*dx+(py-y1)*dy)/L2; t=Math.max(0,Math.min(1,t));
+  const d=Math.hypot(px-(x1+dx*t), py-(y1+dy*t));
+  return 1 - sstep(r*.3, r, d);
+}
+function regionField(px,py){
+  let f = 0;
+  f = Math.max(f, segF(px,py,33.5,97,34,38,5));
+  f = Math.max(f, segF(px,py,34,38,26,24.2,6));
+  f = Math.max(f, segF(px,py,34,38,41.3,18.3,6));
+  f = Math.max(f, segF(px,py,34,38,43.2,42.4,6));
+  f = Math.max(f, segF(px,py,60,74,47,83,7));
+  f = Math.max(f, segF(px,py,47,83,34,91,7));
+  f = Math.max(f, sstep(73,79,py) * sstep(104,97,py) * .9);
+  const face = 1 - sstep(3.2,5.4, Math.hypot(px-59.5,py-73.5));
+  f *= (1 - face*.92);
+  return Math.max(0, Math.min(1, f));
+}
+
+let last = performance.now();
+function draw(now){
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  const t = now/1000;
+  ctx.clearRect(0,0,CW,CH);
+  ctx.globalCompositeOperation = 'lighter';
+  // 鼠标区域柔光：小范围、随区域场衰减，背景空白不亮（移动端跳过）
+  if(!MOBILE){
+    gx += (mx-gx)*.07; gy += (my-gy)*.07;
+    const r = imgbox.getBoundingClientRect();
+    const px=(gx-r.left)/r.width*100, py=(gy-r.top)/r.height*100;
+    if(px>-10&&px<110&&py>-10&&py<110){
+      const fld = regionField(px,py);
+      if(fld > .03){
+        const R = 90;
+        const g = ctx.createRadialGradient(gx,gy,0,gx,gy,R);
+        g.addColorStop(0,`rgba(172,216,255,${(.42*fld).toFixed(3)})`);
+        g.addColorStop(.55,`rgba(122,176,255,${(.15*fld).toFixed(3)})`);
+        g.addColorStop(1,'rgba(122,176,255,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx,gy,R,0,6.28); ctx.fill();
+      }
+    }
+  }
+  // 星尘：大而虚柔光点，缓慢闪烁（非密集小圆点）
+  for(const s of stars){
+    const al = .14 + .16*Math.sin(t*s.tw + s.ph);
+    const col = s.hue > .5 ? '190,205,255' : '127,227,242';
+    const g = ctx.createRadialGradient(s.x*CW,s.y*CH,0,s.x*CW,s.y*CH,s.r*6);
+    g.addColorStop(0,`rgba(${col},${al})`); g.addColorStop(.4,`rgba(${col},${al*.4})`); g.addColorStop(1,`rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x*CW,s.y*CH,s.r*6,0,6.28); ctx.fill();
+  }
+  // 光斑（大而虚、低透明）
+  for(const b of blobs){
+    b.x += b.dx*dt/CW; b.y += b.dy*dt/CH;
+    if(b.x<.05||b.x>.95) b.dx*=-1; if(b.y<.1||b.y>.9) b.dy*=-1;
+    const al = .06 + .05*Math.sin(t*.4 + b.ph);
+    const g = ctx.createRadialGradient(b.x*CW,b.y*CH,0,b.x*CW,b.y*CH,b.r);
+    const col = b.hue > .5 ? '157,140,255' : '140,190,255';
+    g.addColorStop(0,`rgba(${col},${al})`); g.addColorStop(1,`rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x*CW,b.y*CH,b.r,0,6.28); ctx.fill();
+  }
+  // 羽毛：半透明柔焦，缓慢飘落轻摆
+  for(const f of feathers){
+    f.y += f.vy*dt/CH; f.rot += f.vr*dt;
+    if(f.y > 1.15){ f.y = -.15; f.x = rnd(.1,.9); }
+    const sway = Math.sin(t*.8 + f.ph) * f.sw;
+    const x = f.x*CW + sway, y = f.y*CH;
+    const col = f.hue > .5 ? '185,170,255' : '195,220,255';
+    ctx.save(); ctx.translate(x,y); ctx.rotate(f.rot + Math.sin(t*.6+f.ph)*.18);
+    ctx.shadowColor = `rgba(${col},.5)`; ctx.shadowBlur = 18;
+    ctx.fillStyle = `rgba(${col},.22)`;
+    // 主羽 + 两侧羽片，全部柔焦无硬线
+    ctx.beginPath(); ctx.ellipse(0,0,26*f.s,7*f.s,0,0,6.28); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-6*f.s,-5*f.s,15*f.s,4.5*f.s,-.4,0,6.28); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-6*f.s,5*f.s,15*f.s,4.5*f.s,.4,0,6.28); ctx.fill();
+    ctx.restore();
+  }
+  // 光蝶：两团极柔焦光晕翅膀缓慢扇动，无身体无触角
+  for(const f of flies){
+    f.a += f.turn*dt + Math.sin(t*.5+f.fl)*.1*dt;
+    f.x += Math.cos(f.a)*f.sp*dt/CW; f.y += Math.sin(f.a)*f.sp*dt/CH;
+    if(f.x<.08||f.x>.92){ f.a = Math.PI - f.a; f.x = Math.min(.92,Math.max(.08,f.x)); }
+    if(f.y<.15||f.y>.85){ f.a = -f.a; f.y = Math.min(.85,Math.max(.15,f.y)); }
+    const x=f.x*CW, y=f.y*CH, flap = .45 + .4*Math.sin(t*5.5 + f.fl);
+    const col = f.hue > .5 ? '178,160,255' : '190,215,255';
+    ctx.save(); ctx.translate(x,y); ctx.rotate(f.a + Math.PI/2);
+    ctx.shadowColor = `rgba(${col},.4)`; ctx.shadowBlur = 24;
+    for(const w of [-1,1]){
+      const g = ctx.createRadialGradient(w*7*f.s*flap,0,0,w*7*f.s*flap,0,11*f.s);
+      g.addColorStop(0,`rgba(${col},.3)`); g.addColorStop(1,`rgba(${col},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(w*7*f.s*flap,0,11*f.s,7.5*f.s,w*.25,0,6.28); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 点击：柔和晕染扩散（奶油白中心 + 冰青 / 淡紫）
+  for(let i=bursts.length-1;i>=0;i--){
+    const b = bursts[i]; b.life += dt;
+    const k = b.life / b.max;
+    if(k >= 1){ bursts.splice(i,1); continue; }
+    const out = k < .55 ? k/.55 : 1 - (k-.55)/.45*.5;     // 前 55% 散开，后 45% 收回一半
+    const x = b.x + b.vx * (b.life) * out, y = b.y + b.vy * (b.life) * out;
+    const al = .32 * Math.sin(Math.PI * k);
+    const col = b.c > .66 ? '245,242,225' : b.c > .33 ? '127,227,242' : '178,160,255';
+    const g = ctx.createRadialGradient(x,y,0,x,y,b.r*9);
+    g.addColorStop(0,`rgba(${col},${al})`); g.addColorStop(1,`rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x,y,b.r*9,0,6.28); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
