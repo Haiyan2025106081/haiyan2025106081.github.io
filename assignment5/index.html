@@ -310,7 +310,15 @@ body.ready .panel{opacity:1;transform:translateY(-50%)}
 .lightbox .lbclose:hover{box-shadow:0 0 18px rgba(150,200,255,.5)}
 
 /* ============ 移动端（≤768px）：单列文档流 ============ */
-.mchips{display:none}
+/* 三个常驻板块按钮：桌面端固定左下，移动端文档流，始终可见 */
+.mchips{position:fixed;left:clamp(16px,3vw,44px);bottom:clamp(16px,3.5vh,34px);z-index:12;display:flex;gap:10px;flex-wrap:wrap;padding:0}
+.mchips button{flex:0 0 auto;white-space:nowrap;padding:10px 18px;font-size:14px;letter-spacing:.14em;border-radius:999px;
+  color:rgba(210,226,255,.85);background:rgba(10,22,44,.6);border:1px solid rgba(160,190,250,.3);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:all .3s ease;cursor:pointer}
+.mchips button:hover{color:#F2F7FF;border-color:rgba(180,215,255,.55);box-shadow:0 0 14px rgba(90,150,255,.22)}
+.mchips button.on{color:#F2F7FF;border-color:rgba(180,215,255,.7);background:rgba(60,110,210,.28);
+  box-shadow:0 0 16px rgba(90,150,255,.25)}
 @media (max-width:768px){
   #stage{position:relative;inset:auto;overflow:visible}
   #hero{position:relative;height:58vh;overflow:hidden}
@@ -326,8 +334,8 @@ body.ready .panel{opacity:1;transform:translateY(-50%)}
   .hairflow{opacity:.2}
   .grain{opacity:.05}
   .spark{display:none}
-  /* 板块入口 chips：首屏可见 */
-  .mchips{display:flex;gap:10px;padding:14px 16px 2px;flex-wrap:wrap}
+  /* 板块入口 chips：移动端回归文档流，位于首屏下方 */
+  .mchips{position:static;display:flex;gap:10px;padding:14px 16px 2px;flex-wrap:wrap}
   .mchips button{flex:0 0 auto;white-space:nowrap;padding:10px 18px;font-size:14px;letter-spacing:.14em;border-radius:999px;
     color:rgba(210,226,255,.85);background:rgba(10,22,44,.6);border:1px solid rgba(160,190,250,.3);
     transition:all .3s ease}
@@ -413,8 +421,12 @@ html.static .dim{transition:none!important;opacity:0!important}
     </div>
   </aside>
 
-  <!-- 移动端板块入口 -->
-  <div class="mchips" id="mchips"></div>
+  <!-- 常驻板块入口（静态 HTML，不依赖 JS 生成；点击由 JS 切换右侧面板/下方列表） -->
+  <div class="mchips" id="mchips">
+    <button data-sec="0">No.01 · 本课程作业</button>
+    <button data-sec="1">No.02 · 专业学习成果</button>
+    <button data-sec="2">No.03 · 视觉创作</button>
+  </div>
 </div>
 
 <!-- 粒子 / 光斑 Canvas（pointer-events:none，不挡交互）+ 颗粒 / 柔雾层 -->
@@ -516,7 +528,7 @@ SECTIONS.forEach((sec,i)=>{
   ptabs.appendChild(t);
   const c = document.createElement('button');
   c.textContent = sec.no + ' · ' + sec.title; c.dataset.sec = i;
-  mchips.appendChild(c);
+  // mchips 三个按钮为静态 HTML 预置，不再动态追加，保证 JS 异常时按钮仍在
   const d = document.createElement('section');
   d.className = 'psec'; d.dataset.sec = i;
   let inner = `<h3>${sec.title}</h3><div class="pno">${sec.no} · DIGITAL ARCHIVE</div>`;
@@ -786,13 +798,19 @@ function draw(now){
 requestAnimationFrame(draw);
 </script>
 
-<!-- ============ 静态保底：全部作品文件直达（始终可见，不依赖 JS / 花朵点击） ============ -->
+<!-- ============ 静态保底：全部作品直达（始终可见，不依赖 JS / 花朵点击） ============ -->
+<style>
+  @media (max-width:560px){#static-links ul{columns:1!important}}
+  @media (max-width:768px){#static-links{margin-top:0!important}}
+  #static-links a{text-decoration:none}
+  #static-links a:hover{text-decoration:underline}
+</style>
 <section id="static-links" style="
   position:relative; z-index:30;
   margin:100vh 0 0; padding:28px 20px 36px;
   background:#F8FAFC; color:#1A365D;
   font-family:'Microsoft YaHei','PingFang SC',sans-serif;">
-  <h2 style="margin:0 0 6px; font-size:22px; color:#1A365D;">全部作品文件直达</h2>
+  <h2 style="margin:0 0 6px; font-size:22px; color:#1A365D;">全部作品直达</h2>
   <p style="margin:0 0 18px; font-size:13px; color:#4A5568;">无需任何交互，所有内容在此直接打开（新标签页）。</p>
 
   <h3 style="margin:14px 0 8px; font-size:16px; color:#1A365D;">一、本课程作业（外部链接）</h3>
