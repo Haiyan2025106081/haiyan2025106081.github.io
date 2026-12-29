@@ -300,8 +300,9 @@ body.ready .panel{opacity:1;transform:translateY(-50%)}
 /* 灯箱：全屏柔焦放大查看 */
 .lightbox{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
   background:rgba(4,10,26,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  opacity:0;transition:opacity .35s ease;cursor:zoom-out}
-.lightbox.show{opacity:1}
+  opacity:0;pointer-events:none;transition:opacity .35s ease;cursor:zoom-out}
+.lightbox.show{opacity:1;pointer-events:auto}
+.lightbox[hidden]{display:none!important}
 .lightbox img{max-width:86vw;max-height:84vh;border-radius:14px;
   box-shadow:0 0 60px rgba(130,180,255,.35), 0 30px 80px rgba(2,6,18,.7)}
 .lightbox .lbclose{position:absolute;top:18px;right:26px;width:44px;height:44px;border-radius:50%;
@@ -585,6 +586,8 @@ flowerBtns.forEach(b=>b.addEventListener('click', ()=>setSection(+b.dataset.sec)
 // ?sec=N 直接打开对应板块（调试/分享用）
 const mSec = location.search.match(/[?&]sec=(\d)/);
 if(mSec) setSection(+mSec[1]);
+// 默认自动展开 No.01：页面打开即见内容列表，无需先找入口
+else setTimeout(()=>setSection(0), 1400);
 
 /* ================== 开场：暗幕柔和渐显 + 根→冠流光 → 呼吸 ================== */
 const root = document.documentElement;
@@ -798,62 +801,5 @@ function draw(now){
 requestAnimationFrame(draw);
 </script>
 
-<!-- ============ 静态保底：全部作品直达（始终可见，不依赖 JS / 花朵点击） ============ -->
-<style>
-  @media (max-width:560px){#static-links ul{columns:1!important}}
-  @media (max-width:768px){#static-links{margin-top:0!important}}
-  #static-links a{text-decoration:none}
-  #static-links a:hover{text-decoration:underline}
-</style>
-<section id="static-links" style="
-  position:relative; z-index:30;
-  margin:100vh 0 0; padding:28px 20px 36px;
-  background:#F8FAFC; color:#1A365D;
-  font-family:'Microsoft YaHei','PingFang SC',sans-serif;">
-  <h2 style="margin:0 0 6px; font-size:22px; color:#1A365D;">全部作品直达</h2>
-  <p style="margin:0 0 18px; font-size:13px; color:#4A5568;">无需任何交互，所有内容在此直接打开（新标签页）。</p>
-
-  <h3 style="margin:14px 0 8px; font-size:16px; color:#1A365D;">一、本课程作业（外部链接）</h3>
-  <ul style="list-style:none; margin:0; padding:0; line-height:2;">
-    <li><a href="https://haiyan2025106081.github.io/2025106081%E7%8E%8B%E6%AC%A3%E5%BD%A4/Assignment1/index.html" target="_blank" rel="noopener" style="color:#3182CE;">娱乐至死：名著讲解视频自动生成技能</a> — <a href="https://haiyan2025106081.github.io/2025106081%E7%8E%8B%E6%AC%A3%E5%BD%A4/Assignment1/index.html" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="https://haiyan2025106081.github.io/personal-blog/" target="_blank" rel="noopener" style="color:#3182CE;">智能传播与交互实践</a> — <a href="https://haiyan2025106081.github.io/personal-blog/" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="https://haiyan2025106081.github.io/news-history-3d/" target="_blank" rel="noopener" style="color:#3182CE;">数字档案库：中国新闻传播史</a> — <a href="https://haiyan2025106081.github.io/news-history-3d/" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="https://haiyan2025106081.github.io/ai-classic-deck/" target="_blank" rel="noopener" style="color:#3182CE;">被算法篡改的经典</a> — <a href="https://haiyan2025106081.github.io/ai-classic-deck/" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-  </ul>
-
-  <h3 style="margin:18px 0 8px; font-size:16px; color:#1A365D;">二、专业学习成果（PDF）</h3>
-  <ul style="list-style:none; margin:0; padding:0; line-height:2;">
-    <li><a href="docs/professional/hongxing.pdf" target="_blank" rel="noopener" style="color:#3182CE;">《红星》报青年二创策划</a> — <a href="docs/professional/hongxing.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/professional/ai-manju.pdf" target="_blank" rel="noopener" style="color:#3182CE;">AI 漫剧伦理与治理</a> — <a href="docs/professional/ai-manju.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/professional/h5-news.pdf" target="_blank" rel="noopener" style="color:#3182CE;">H5 融合新闻作品集</a> — <a href="docs/professional/h5-news.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/professional/happiness.pdf" target="_blank" rel="noopener" style="color:#3182CE;">比较心理与幸福观</a> — <a href="docs/professional/happiness.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/professional/digital-relics.pdf" target="_blank" rel="noopener" style="color:#3182CE;">数字时代的物理遗物</a> — <a href="docs/professional/digital-relics.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/professional/interview-writing.pdf" target="_blank" rel="noopener" style="color:#3182CE;">新闻采访与写作实践作品</a> — <a href="docs/professional/interview-writing.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-  </ul>
-
-  <h3 style="margin:18px 0 8px; font-size:16px; color:#1A365D;">三、PPT 设计作品（PDF）</h3>
-  <ul style="list-style:none; margin:0; padding:0; line-height:2;">
-    <li><a href="docs/ppt/olympic-speed.pdf" target="_blank" rel="noopener" style="color:#3182CE;">奥林匹克视角速度</a> — <a href="docs/ppt/olympic-speed.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/ppt/germany-ideology.pdf" target="_blank" rel="noopener" style="color:#3182CE;">德意志意识形态</a> — <a href="docs/ppt/germany-ideology.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/ppt/pr-case.pdf" target="_blank" rel="noopener" style="color:#3182CE;">公共关系案例分析</a> — <a href="docs/ppt/pr-case.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/ppt/porcelain.pdf" target="_blank" rel="noopener" style="color:#3182CE;">计算机设计嵌瓷醉月</a> — <a href="docs/ppt/porcelain.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/ppt/marxism-news.pdf" target="_blank" rel="noopener" style="color:#3182CE;">马克思主义新闻观</a> — <a href="docs/ppt/marxism-news.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="docs/ppt/near-disappear.pdf" target="_blank" rel="noopener" style="color:#3182CE;">数字时代附近的消失</a> — <a href="docs/ppt/near-disappear.pdf" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-  </ul>
-
-  <h3 style="margin:18px 0 8px; font-size:16px; color:#1A365D;">四、视觉创作（图片）</h3>
-  <ul style="list-style:none; margin:0; padding:0; line-height:2; columns:2; column-gap:24px;">
-    <li><a href="images/gallery/paint/paint-01.jpg" target="_blank" rel="noopener" style="color:#3182CE;">绘画作品 01</a> — <a href="images/gallery/paint/paint-01.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/paint/paint-02.jpg" target="_blank" rel="noopener" style="color:#3182CE;">绘画作品 02</a> — <a href="images/gallery/paint/paint-02.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/paint/paint-03.jpg" target="_blank" rel="noopener" style="color:#3182CE;">绘画作品 03</a> — <a href="images/gallery/paint/paint-03.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/paint/paint-04.jpg" target="_blank" rel="noopener" style="color:#3182CE;">绘画作品 04</a> — <a href="images/gallery/paint/paint-04.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/photo/photo-01.jpg" target="_blank" rel="noopener" style="color:#3182CE;">摄影作品 01</a> — <a href="images/gallery/photo/photo-01.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/photo/photo-02.jpg" target="_blank" rel="noopener" style="color:#3182CE;">摄影作品 02</a> — <a href="images/gallery/photo/photo-02.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/photo/photo-03.jpg" target="_blank" rel="noopener" style="color:#3182CE;">摄影作品 03</a> — <a href="images/gallery/photo/photo-03.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/photo/photo-04.jpg" target="_blank" rel="noopener" style="color:#3182CE;">摄影作品 04</a> — <a href="images/gallery/photo/photo-04.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/photo/photo-05.jpg" target="_blank" rel="noopener" style="color:#3182CE;">摄影作品 05</a> — <a href="images/gallery/photo/photo-05.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-    <li><a href="images/gallery/photo/photo-06.jpg" target="_blank" rel="noopener" style="color:#3182CE;">摄影作品 06</a> — <a href="images/gallery/photo/photo-06.jpg" target="_blank" rel="noopener" style="color:#3182CE;">打开</a></li>
-  </ul>
-</section>
 </body>
 </html>
