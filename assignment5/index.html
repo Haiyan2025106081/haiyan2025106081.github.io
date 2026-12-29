@@ -29,7 +29,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
 
 /* ============ 舞台：桌面全屏，移动端文档流 ============ */
-#stage{position:fixed;inset:0;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#0B1D3F 0%,#122B5C 55%,#0A1630 100%)}
 #hero{position:absolute;inset:0}
 
 /* ---- 图像盒：按底图 2688×1536 等比 cover，所有叠加层以它为坐标系 ---- */
@@ -42,7 +42,7 @@ body.grown .dim{opacity:0}
 
 /* ---- 生长结束后：树与河的缓慢呼吸光 ---- */
 .breathe{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;
-  background-image:url('images/hero-main.png');background-size:100% 100%;
+  background-image:url('images/hero-main-opt.webp');background-size:100% 100%;
   filter:brightness(1.22) blur(5px);
   -webkit-mask-image:radial-gradient(44% 54% at 33% 58%, #000 25%, transparent 78%),
     linear-gradient(to top, #000 0 16%, transparent 38%);
@@ -97,13 +97,13 @@ body.ready .breathe{opacity:.32;animation:breathe 7.5s ease-in-out infinite alte
 
 /* 亮度遮罩生命流光：以底图自身亮度做 mask，只在树/枝/发/河高亮区呼吸增亮（脸区挖空） */
 .lifeflow{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;opacity:0;
-  background-image:url('images/hero-main.png');background-size:100% 100%;
+  background-image:url('images/hero-main-opt.webp');background-size:100% 100%;
   filter:brightness(1.5) saturate(1.15) blur(2px)}
 @supports (mask-mode:luminance){
   .lifeflow{opacity:.4;animation:lifeglow 9s ease-in-out infinite alternate;
-    -webkit-mask-image:url('images/hero-main.png'), radial-gradient(9% 7% at 59.5% 73.5%, rgba(255,255,255,0) 0 45%, #fff 85%);
+    -webkit-mask-image:url('images/hero-main-opt.webp'), radial-gradient(9% 7% at 59.5% 73.5%, rgba(255,255,255,0) 0 45%, #fff 85%);
     -webkit-mask-composite:source-in;
-    mask-image:url('images/hero-main.png'), radial-gradient(9% 7% at 59.5% 73.5%, rgba(255,255,255,0) 0 45%, #fff 85%);
+    mask-image:url('images/hero-main-opt.webp'), radial-gradient(9% 7% at 59.5% 73.5%, rgba(255,255,255,0) 0 45%, #fff 85%);
     mask-composite:intersect;
     mask-mode:luminance, alpha}
 }
@@ -368,7 +368,7 @@ html.static .dim{transition:none!important;opacity:0!important}
       <!-- 底图只读。眨眼预留视频方案：若后续用 AI 图生视频生成 4–6s 轻微眨眼循环
            images/hero-loop.mp4，把下方 <img class="base"> 替换为
            <video class="base" src="images/hero-loop.mp4" autoplay loop muted playsinline></video> -->
-      <img class="base" src="images/hero-main.png" alt="蓝白色发光生命树与趴卧的长发少女">
+      <img class="base" src="images/hero-main-opt.webp" alt="蓝白色发光生命树与趴卧的长发少女" loading="eager" decoding="async">
       <div class="breathe"></div>
       <div class="lifeflow"></div>
       <div class="trunkglow"></div>
@@ -439,7 +439,7 @@ html.static .dim{transition:none!important;opacity:0!important}
 'use strict';
 /* ================== 配置区 ================== */
 // 底图原始尺寸（所有 % 坐标基于此图）
-const IMG_W = 2688, IMG_H = 1536;
+const IMG_W = 1600, IMG_H = 914;  // hero-main-opt.webp 实际尺寸（等比 2688:1536）
 
 // 眨眼已移除（叠加层效果生硬）。预留视频方案：AI 图生视频产出 images/hero-loop.mp4
 // 后，将 <img class="base"> 替换为 <video class="base" autoplay loop muted playsinline>。
